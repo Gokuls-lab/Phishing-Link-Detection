@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DefendNet | Advanced Phishing Scanner</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --card-bg: rgba(22, 27, 34, 0.7);
+            --primary: #3b82f6;
+            --accent: #6366f1;
+            --safe: #10b981;
+            --danger: #ef4444;
+            --text-main: #f8fafc;
+            --text-sub: #94a3b8;
+            --glass: rgba(255, 255, 255, 0.05);
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Outfit', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            background-image:
+                radial-gradient(circle at 10% 20%, rgba(59, 130, 246, 0.15) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(99, 102, 241, 0.15) 0%, transparent 20%);
+        }
+
+        /* Navbar */
+        nav {
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-weight: 700;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: linear-gradient(to right, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .logo i {
+            color: var(--primary);
+        }
+
+        /* Main Content */
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 4rem 1rem;
+            max-width: 1000px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+
+        .hero h1 span {
+            color: var(--primary);
+        }
+
+        .hero p {
+            color: var(--text-sub);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Scanner Card */
+        .scanner-card {
+            width: 100%;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 1.5rem;
+            padding: 2rem;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .scanner-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--primary), transparent);
+            opacity: 0.5;
+        }
+
+        .input-wrapper {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 1.2rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-sub);
+            font-size: 1.2rem;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            background: var(--bg-color);
+            border: 1px solid var(--border);
+            padding: 1.2rem 1.2rem 1.2rem 3.5rem;
+            border-radius: 1rem;
+            color: white;
+            font-size: 1.1rem;
+            font-family: 'Outfit', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+        }
+
+        .scan-btn {
+            width: 100%;
+            padding: 1.2rem;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border: none;
+            border-radius: 1rem;
+            color: white;
+            font-weight: 600;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .scan-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -5px rgba(59, 130, 246, 0.4);
+        }
+
+        .scan-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Results Area */
+        .results-container {
+            display: none;
+            /* hidden by default */
+            margin-top: 2rem;
+            animation: slideUp 0.5s ease;
+            width: 100%;
+        }
+
+        .verdict-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 2rem;
+            border-radius: 1rem;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            margin-bottom: 1.5rem;
+        }
+
+        .verdict-info h2 {
+            font-size: 2rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .verdict-info p {
+            color: var(--text-sub);
+        }
+
+        .confidence-ring {
+            position: relative;
+            width: 80px;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .confidence-ring svg {
+            transform: rotate(-90deg);
+            width: 100%;
+            height: 100%;
+        }
+
+        .confidence-ring circle {
+            fill: none;
+            stroke-width: 8;
+            stroke-linecap: round;
+        }
+
+        .ring-bg {
+            stroke: rgba(255, 255, 255, 0.1);
+        }
+
+        .ring-val {
+            stroke: var(--safe);
+            stroke-dasharray: 220;
+            stroke-dashoffset: 220;
+            /* Animate this */
+            transition: stroke-dashoffset 1.5s ease;
+        }
+
+        .ring-text {
+            position: absolute;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        /* Grid for details */
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .detail-card {
+            background: var(--glass);
+            padding: 1.5rem;
+            border-radius: 1rem;
+            border: 1px solid var(--border);
+        }
+
+        .detail-card h3 {
+            font-size: 1rem;
+            color: var(--text-sub);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .metric-list {
+            list-style: none;
+        }
+
+        .metric-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .metric-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .metric-label {
+            color: var(--text-sub);
+            font-size: 0.9rem;
+        }
+
+        .metric-value {
+            font-weight: 600;
+        }
+
+        /* State Classes */
+        .state-safe .verdict-card {
+            background: rgba(16, 185, 129, 0.1);
+            border-color: var(--safe);
+        }
+
+        .state-safe h2 {
+            color: var(--safe);
+        }
+
+        .state-safe .ring-val {
+            stroke: var(--safe);
+        }
+
+        .state-phish .verdict-card {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: var(--danger);
+        }
+
+        .state-phish h2 {
+            color: var(--danger);
+        }
+
+        .state-phish .ring-val {
+            stroke: var(--danger);
+        }
+
+        /* Animations */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        /* Footer */
+        footer {
+            margin-top: auto;
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-sub);
+            font-size: 0.9rem;
+            border-top: 1px solid var(--border);
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <div class="logo">
+            <i class="fa-solid fa-shield-halved"></i>
+            DefendNet AI
+        </div>
+        <div>
+            <a href="#" style="color: var(--text-sub); text-decoration: none; margin-right: 1rem;"><i
+                    class="fa-brands fa-github"></i></a>
+            <span
+                style="font-size: 0.8rem; padding: 0.3rem 0.8rem; background: var(--glass); border-radius: 20px;">v2.0.0</span>
+        </div>
+    </nav>
+
+    <main>
+        <div class="hero">
+            <h1>Stay safe from <br><span>Phishing Attacks</span></h1>
+            <p>Advanced AI-powered URL analysis. Paste a link below to instantly scan for malicious patterns, hidden
+                redirects, and fraudulent domains.</p>
+        </div>
+
+        <div class="scanner-card">
+            <div class="input-wrapper">
+                <i class="fa-solid fa-link input-icon"></i>
+                <input type="text" id="urlInput"
+                    placeholder="Paste suspicious URL here (e.g. http://login-secure.com)..." autocomplete="off">
+            </div>
+            <button class="scan-btn" id="scanBtn" onclick="analyzeUrl()">
+                <span class="btn-text">Analyze URL</span>
+                <i class="fa-solid fa-arrow-right btn-icon"></i>
+                <div class="spinner" id="spinner"></div>
+            </button>
+
+            <!-- Results -->
+            <div class="results-container" id="resultsContainer">
+
+                <!-- Verdict Banner -->
+                <div class="verdict-card" id="verdictCard">
+                    <div class="verdict-info">
+                        <h2 id="statusText">SAFE</h2>
+                        <p id="statusSub">This URL appears to be legitimate.</p>
+                    </div>
+                    <div class="confidence-ring">
+                        <svg>
+                            <circle class="ring-bg" cx="40" cy="40" r="35"></circle>
+                            <circle class="ring-val" id="ringVal" cx="40" cy="40" r="35"></circle>
+                        </svg>
+                        <div class="ring-text" id="confText">0%</div>
+                    </div>
+                </div>
+
+                <!-- Analysis Grid -->
+                <div class="analysis-grid">
+
+                    <!-- Card 1: Domain Analysis -->
+                    <div class="detail-card">
+                        <h3><i class="fa-solid fa-globe"></i> Domain Intelligence</h3>
+                        <ul class="metric-list">
+                            <li class="metric-item">
+                                <span class="metric-label">Domain Length</span>
+                                <span class="metric-value" id="domainLen">-</span>
+                            </li>
+                            <li class="metric-item">
+                                <span class="metric-label">Subdomains</span>
+                                <span class="metric-value" id="subdomains">-</span>
+                            </li>
+                            <li class="metric-item">
+                                <span class="metric-label">Is IP Address?</span>
+                                <span class="metric-value" id="isIp">-</span>
+                            </li>
+                            <li class="metric-item">
+                                <span class="metric-label">TLD Length</span>
+                                <span class="metric-value" id="tldLen">-</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Card 2: Security & Composition -->
+                    <div class="detail-card">
+                        <h3><i class="fa-solid fa-lock"></i> Security & Patterns</h3>
+                        <ul class="metric-list">
+                            <li class="metric-item">
+                                <span class="metric-label">Protocol</span>
+                                <span class="metric-value" id="protocol">-</span>
+                            </li>
+                            <li class="metric-item">
+                                <span class="metric-label">Special Chars</span>
+                                <span class="metric-value" id="specialChars">-</span>
+                            </li>
+                            <li class="metric-item">
+                                <span class="metric-label">Suspicious Symbols</span>
+                                <span class="metric-value" id="suspicious">-</span>
+                            </li>
+                            <li class="metric-item">
+                                <span class="metric-label">Numeric Ratio</span>
+                                <span class="metric-value" id="numRatio">-</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 DefendNet Security AI. Powered by XGBoost & FastAPI.</p>
+    </footer>
+
+    <script>
+        async function analyzeUrl() {
+            const urlIn = document.getElementById('urlInput');
+            const url = urlIn.value.trim();
+            const btn = document.getElementById('scanBtn');
+            const spinner = document.getElementById('spinner');
+            const btnText = document.querySelector('.btn-text');
+            const btnIcon = document.querySelector('.btn-icon');
+            const results = document.getElementById('resultsContainer');
+
+            if (!url) {
+                urlIn.focus();
+                return;
+            }
+
+            // UI Loading State
+            btn.disabled = true;
+            spinner.style.display = 'block';
+            btnText.style.display = 'none';
+            btnIcon.style.display = 'none';
+            results.style.display = 'none';
+
+            try {
+                // Simulate network delay for UX (user feels "analysis" is happening)
+                // await new Promise(r => setTimeout(r, 800));
+
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url: url })
+                });
+
+                const data = await response.json();
+                renderResults(data);
+
+            } catch (e) {
+                console.error(e);
+                alert("Connection failed. Ensure API is running.");
+            } finally {
+                btn.disabled = false;
+                spinner.style.display = 'none';
+                btnText.style.display = 'block';
+                btnIcon.style.display = 'block';
+            }
+        }
+
+        function renderResults(data) {
+            const container = document.getElementById('resultsContainer');
+            const base = document.getElementById('verdictCard');
+            const ringVal = document.getElementById('ringVal');
+
+            container.style.display = 'block';
+            container.classList.remove('state-safe', 'state-phish');
+
+            // Set Verification
+            if (data.status === 'Safe') {
+                container.classList.add('state-safe');
+                document.getElementById('statusText').innerText = "SAFE";
+                document.getElementById('statusSub').innerText = "No malicious patterns detected.";
+            } else {
+                container.classList.add('state-phish');
+                document.getElementById('statusText').innerText = "PHISHING DETECTED";
+                document.getElementById('statusSub').innerText = "This URL shows high-risk behavior.";
+            }
+
+            // Ring Animation
+            // Circumference = 2 * pi * 35 approx 220
+            const circumference = 220;
+            const offset = circumference - (data.confidence / 100) * circumference;
+            // Reset for animation
+            ringVal.style.strokeDashoffset = circumference;
+            setTimeout(() => {
+                ringVal.style.strokeDashoffset = offset;
+            }, 100);
+
+            document.getElementById('confText').innerText = Math.round(data.confidence) + '%';
+
+            // Details
+            const d = data.details;
+            document.getElementById('domainLen').innerText = d.DomainLength + ' chars';
+            document.getElementById('subdomains').innerText = parseInt(d.NoOfSubDomain);
+            document.getElementById('isIp').innerText = d.IsDomainIP == 1 ? "YES (Risk)" : "No";
+            document.getElementById('tldLen').innerText = d.TLDLength;
+
+            // Protocol logic
+            const isHttps = d.IsHTTPS == 1;
+            const PROTOCOL_DOM = document.getElementById('protocol');
+            PROTOCOL_DOM.innerText = isHttps ? "HTTPS" : "HTTP (Unsafe)";
+            PROTOCOL_DOM.style.color = isHttps ? "var(--safe)" : "var(--danger)";
+
+            document.getElementById('specialChars').innerText = parseInt(d.NoOfOtherSpecialCharsInURL);
+
+            // Count suspicious (@, //)
+            let susCount = 0;
+            // We don't have exact counts in `details` for everything, simple heuristic based on features
+            // This is just UI sugar
+            susCount = parseInt(d.NoOfAmpersandInURL) + parseInt(d.NoOfEqualsInURL);
+            document.getElementById('suspicious').innerText = susCount > 3 ? "High" : "Low";
+
+            // Ratio
+            document.getElementById('numRatio').innerText = (d.DegitRatioInURL * 100).toFixed(1) + '%';
+        }
+
+        // Enter key to search
+        document.getElementById('urlInput').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                analyzeUrl();
+            }
+        });
+    </script>
+</body>
+
+</html>

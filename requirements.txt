@@ -1,0 +1,7 @@
+pandas
+xgboost
+fastapi
+uvicorn
+scikit-learn
+kagglehub
+joblib
